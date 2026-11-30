@@ -1,3 +1,5 @@
+A1.Q1. Term–Document Incidence Matrix
+----------
 import re
 
 
@@ -53,6 +55,10 @@ for i, term in enumerate(vocabulary):
     print(f"{term:<20} {matrix[i][0]:<3} {matrix[i][1]:<3} {matrix[i][2]:<3} {matrix[i][3]:<3} {matrix[i][4]:<3} {matrix[i][5]:<3}")
 
 
+
+
+A1.Q2. Construct an Inverted Index
+----------
 inverted_index = {}
 
 for doc_id, tokens in documents.items():
@@ -77,6 +83,12 @@ for term in sorted(inverted_index):
     print(f"{term:<20} {str(postings):<40} {document_frequency}")
 
 
+
+
+
+
+A1.Q3. Boolean AND/OR/NOT Query
+----------
 def boolean_or(postings1, postings2):
     result = []
 
@@ -195,26 +207,6 @@ else:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 def boolean_difference(postings1, postings2):
     result = []
 
@@ -295,8 +287,8 @@ else:
 
 
 
-
-
+A2.Q.3 Query Optimization
+----------
 n = int(input("Enter number of terms: "))
 
 postings = {}
@@ -361,6 +353,12 @@ print(result)
 
 
 
+
+
+
+
+A2.Q.4 Skip Pointers
+----------
 import math 
 
 P1 = [2, 4, 8, 16, 32, 64, 128, 256]
@@ -444,21 +442,6 @@ print("Comparisons:", comparisons)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # Create skip pointers
 def create_skips(postings):
     skip_length = int(math.sqrt(len(postings)))
@@ -534,8 +517,8 @@ print("Comparisons:", comparisons2)
 
 
 
-
-
+A3.Q.2 Biword Index
+----------
 
 documents = {
     "D1": "information retrieval is an important field",
@@ -626,18 +609,17 @@ for query in queries:
 
 
 
+
+
+
+
+
+
+
+
+A3.Q.3 Text Preprocessing using Stemming, Lemmatization and Stop-word Removal
+-----------
 !pip install nltk
-
-
-
-
-
-
-
-
-
-
-
 
 import re
 import nltk
@@ -783,6 +765,10 @@ preprocess_query()
 
 
 
+
+
+A4.Q.1 Implementing Phrase Queries Using Positional Index
+----------
 import re
 
 documents = {
@@ -827,7 +813,6 @@ for term in sorted(positional_index):
 
 
 # Phrase query
-
 query = "information retrieval"
 
 query_terms = re.findall(r'\b[a-zA-Z]+\b', query.lower())
@@ -884,7 +869,8 @@ print("Matching Documents:", matching_documents)
 
 
 
-
+A4.Q.1. Wildcard Permuterm or Q.1. Prefix Search – Trailing Wildcard
+----------
 import re
 from bisect import bisect_left
 
@@ -1827,6 +1813,12 @@ print("Document IDs:", get_documents(matching_terms))
 
 
 
+
+
+
+
+A5.Q.1 Wildcard Queries Using a K-Gram Index K Gram kgram
+----------
 import re
 from collections import defaultdict
 
@@ -1965,6 +1957,8 @@ for query in queries:
 
 
 
+A5.Q.2 TF-IDF and Cosine Similarity
+----------
 import math
 import re
 from collections import Counter
@@ -2058,6 +2052,10 @@ for rank, (doc_id, score) in enumerate(scores, start=1):
 
 
 
+
+
+A5.Q.3 Document Ranking Using Jaccard Coefficient
+----------
 import re
 
 documents = {
@@ -2130,7 +2128,16 @@ for rank, (doc_id, common, score) in enumerate(results, start=1):
 
 
 
-"""Information Retrieval Lab - Assignment 6
+
+
+
+
+
+
+
+
+
+A6"""Information Retrieval Lab - Assignment 6
 Text classification using Multinomial NB, Bernoulli NB, Rocchio and K-NN.
 
 Install dependency:
@@ -2139,7 +2146,7 @@ Install dependency:
 Run:
     python IR_Lab_Assignment_6.py
 """
-
+----------
 from collections import Counter
 from math import log
 
@@ -2183,9 +2190,15 @@ def print_section(title):
     print("=" * 78)
 
 
-# ---------------------------------------------------------------------------
-# Q1: Multinomial Naive Bayes with add-one (Laplace) smoothing
-# ---------------------------------------------------------------------------
+
+
+
+
+
+
+
+A6.Q.1: Multinomial Naive Bayes with add-one (Laplace) smoothing
+----------
 
 def multinomial_naive_bayes():
     print_section("Q1. MULTINOMIAL NAIVE BAYES")
@@ -2251,9 +2264,11 @@ def multinomial_naive_bayes():
     return prediction
 
 
-# ---------------------------------------------------------------------------
-# Q2: Bernoulli Naive Bayes with add-one (Laplace) smoothing
-# ---------------------------------------------------------------------------
+
+
+
+A2.Q2: Bernoulli Naive Bayes with add-one (Laplace) smoothing
+----------
 
 def bernoulli_naive_bayes():
     print_section("Q2. BERNOULLI NAIVE BAYES")
@@ -2324,9 +2339,16 @@ def bernoulli_naive_bayes():
     return prediction
 
 
-# ---------------------------------------------------------------------------
-# Shared TF-IDF representation for Q3 and Q4
-# ---------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+A6.Q.3 Shared TF-IDF representation for Q3 and Q4
+----------
 
 def build_tfidf_vectors():
     # Default TfidfVectorizer uses smoothed IDF and L2 normalization.
@@ -2365,9 +2387,18 @@ def rocchio_classifier():
     return prediction
 
 
-# ---------------------------------------------------------------------------
-# Q4: K-Nearest Neighbour using TF-IDF and cosine similarity
-# ---------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+A6.Q.4: K-Nearest Neighbour using TF-IDF and cosine similarity
+----------
 
 def knn_classifier(k=3):
     print_section(f"Q4. K-NEAREST NEIGHBOUR (K = {k})")
@@ -2400,9 +2431,14 @@ def knn_classifier(k=3):
     return prediction
 
 
-# ---------------------------------------------------------------------------
-# Q5: Compare the four classifiers
-# ---------------------------------------------------------------------------
+
+
+
+
+
+
+A6.Q.5: Compare the four classifiers
+----------
 
 def main():
     print("INFORMATION RETRIEVAL LAB - ASSIGNMENT 6")
@@ -2461,13 +2497,8 @@ if __name__ == "__main__":
 
 
 
-
-
-
-
-
-"""Information Retrieval Lab - Assignment 7
-
+A7"""Information Retrieval Lab - Assignment 7
+----------
 Clustering and clustering evaluation:
 Q1: K-Means with three different initial seed selections
 Q2: Purity
@@ -2491,9 +2522,9 @@ from scipy.cluster.hierarchy import dendrogram
 OUTPUT_DIR = Path(__file__).resolve().parent
 
 
-# ---------------------------------------------------------------------------
-# Q1. K-Means with K = 3
-# ---------------------------------------------------------------------------
+
+A7.Q.1. K-Means with K = 3
+----------
 
 X = np.array([
     (1, 1), (1, 2), (2, 1), (2, 2),
@@ -2580,9 +2611,14 @@ def run_kmeans_experiments():
     return runs, best_run
 
 
-# ---------------------------------------------------------------------------
-# Q2. Purity
-# ---------------------------------------------------------------------------
+
+
+
+
+
+
+A7.Q.2. Purity
+----------
 
 TRUE_CLASSES = ["A", "A", "A", "B", "B", "B", "C", "C"]
 CLUSTERS = [1, 1, 2, 2, 2, 3, 3, 3]
@@ -2652,11 +2688,17 @@ def run_purity():
     return function_purity, singleton_purity
 
 
-# ---------------------------------------------------------------------------
-# Q3. Rand Index
-# ---------------------------------------------------------------------------
 
 
+
+
+
+
+
+
+
+A7.Q.3. Rand Index
+----------
 def calculate_rand_index(true_classes, cluster_labels):
     ss = dd = sd = ds = 0
     # ss: same cluster, same class
@@ -2721,9 +2763,12 @@ def run_rand_index():
     return result
 
 
-# ---------------------------------------------------------------------------
-# Q4 and Q5. Hierarchical Agglomerative Clustering from similarities
-# ---------------------------------------------------------------------------
+
+
+
+
+A7.Q.4 and A7.Q.5. Hierarchical Agglomerative Clustering from similarities
+----------
 
 DOCS = ["D1", "D2", "D3", "D4", "D5"]
 SIMILARITY = np.array([
@@ -2932,6 +2977,8 @@ if __name__ == "__main__":
 
 
 
+A8.Q.1 PageRank
+----------
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -3024,6 +3071,14 @@ plt.show()
 
 
 
+
+
+
+
+
+
+A8.Q.2 HITS
+----------
 import numpy as np
 
 # 1. Define the directed graph
@@ -3128,6 +3183,12 @@ print("Highest Authority:", authority_ranking[0][0])
 
 
 
+
+
+
+
+A8.Q.5 Collaborative Filtering
+----------
 import numpy as np
 
 # 1. User-item rating matrix
@@ -3192,7 +3253,12 @@ print("\nItem-Item Similarity Matrix:")
 print(np.round(item_similarity, 3))
 
 
+
+
+
+
 # 4. User-Based Collaborative Filtering
+----------
 def user_based_predict(user, item):
 
     numerator = 0
@@ -3217,7 +3283,12 @@ def user_based_predict(user, item):
     return numerator / denominator
 
 
+
+
+
+
 # 5. Item-Based Collaborative Filtering
+----------
 def item_based_predict(user, item):
 
     numerator = 0
@@ -3306,6 +3377,8 @@ print("Sparse data can reduce the reliability of similarity scores.")
 
 
 
+A8.Q.4 IBM EM
+----------
 import numpy as np
 from collections import defaultdict
 
@@ -3478,6 +3551,14 @@ print("\nComplete probability table saved to translation_probabilities.csv")
 
 
 
+
+
+
+
+
+
+A8.Q.5 Phrase Pairs
+----------
 import numpy as np
 
 # 1. Define parallel corpus and word alignments
