@@ -1827,6 +1827,291 @@ print("Document IDs:", get_documents(matching_terms))
 
 
 
+import re
+from collections import defaultdict
+
+documents = {
+    1: "information retrieval systems process large collections of documents",
+    2: "information processing techniques are used in computer systems",
+    3: "machine learning improves information retrieval",
+    4: "computer vision and machine learning are important research areas",
+    5: "efficient retrieval systems support fast searching"
+}
+
+vocabulary = set()
+term_docs = defaultdict(set)
+
+for doc_id, text in documents.items():
+    terms = re.findall(r'\b[a-z]+\b', text.lower())
+
+    for term in terms:
+        vocabulary.add(term)
+        term_docs[term].add(doc_id)
+
+vocabulary = sorted(vocabulary)
+
+
+def generate_kgrams(term, k):
+    term = "$" + term + "$"
+    return {
+        term[i:i + k]
+        for i in range(len(term) - k + 1)
+    }
+
+index2 = defaultdict(set)
+index3 = defaultdict(set)
+
+for term in vocabulary:
+    for gram in generate_kgrams(term, 2):
+        index2[gram].add(term)
+
+    for gram in generate_kgrams(term, 3):
+        index3[gram].add(term)
+
+
+
+def print_index(index, k):
+    print(f"\n{'=' * 50}")
+    print(f"{k}-GRAM INDEX")
+    print('=' * 50)
+
+    for gram in sorted(index):
+        print(f"{gram}: {sorted(index[gram])}")
+
+
+print_index(index2, 2)
+print_index(index3, 3)
+
+
+# Wildcard search using the K-gram index
+def wildcard_search(query):
+    query = query.lower()
+
+    if query.count("*") != 1:
+        print("Please enter a query containing one wildcard.")
+        return []
+
+    prefix, suffix = query.split("*")
+
+    # Choose the appropriate index
+    k = 3 if len(prefix) + len(suffix) >= 3 else 2
+    index = index3 if k == 3 else index2
+
+    # Generate grams from the fixed portions of the query.
+    # Boundary markers are used only at the actual word boundaries.
+    grams = set()
+
+    if prefix:
+        prefix_text = "$" + prefix
+
+        for i in range(len(prefix_text) - k + 1):
+            grams.add(prefix_text[i:i + k])
+
+    if suffix:
+        suffix_text = suffix + "$"
+
+        for i in range(len(suffix_text) - k + 1):
+            grams.add(suffix_text[i:i + k])
+
+    # Retrieve candidates using the K-gram index
+    if grams:
+        candidate_sets = [index.get(g, set()) for g in grams]
+
+        if any(not terms for terms in candidate_sets):
+            candidates = set()
+        else:
+            candidates = set.intersection(
+                *(set(terms) for terms in candidate_sets)
+            )
+    else:
+        candidates = set(vocabulary)
+
+    # Verify candidates against the complete wildcard pattern
+    regex = "^" + re.escape(query).replace(r"\*", ".*") + "$"
+
+    matches = [
+        term for term in sorted(candidates)
+        if re.fullmatch(regex, term)
+    ]
+
+    return matches
+
+
+queries = [
+    "comp*",
+    "*ing",
+    "infor*tion",
+    "retr*al",
+    "learn*"
+]
+
+print("\n\nWILDCARD SEARCH RESULTS")
+print("=" * 50)
+
+for query in queries:
+    print("-"*10)
+    print(f"\nQuery: {query}")
+
+    matches = wildcard_search(query)
+
+    if matches:
+        for term in matches:
+            print(f"Term: {term}")
+            print(f"Document IDs: {sorted(term_docs[term])}\n")
+    else:
+        print("No matching terms found.")
+
+
+
+
+
+import math
+import re
+from collections import Counter
+
+documents = { 
+    1: "information retrieval systems process large collections of documents", 
+    2: "information processing techniques are used in computer systems", 
+    3: "machine learning improves information retrieval", 
+    4: "computer vision and machine learning are important research areas", 
+    5: "efficient retrieval systems support fast searching" 
+}
+query = "information retrieval systems"
+
+def preprocess(text):
+    return re.findall(r'\b[a-z]+\b', text.lower())
+
+doc_terms = { doc_id: preprocess(text) for doc_id, text in documents.items() }
+N = len(documents)
+df = Counter()
+for terms in doc_terms.values():
+    df.update(set(terms))
+
+idf = { term: math.log10(N / count) for term, count in df.items() }
+
+def tfidf(terms):
+    counts = Counter(terms)
+    return { term: counts[term] * idf[term] for term in counts }
+
+doc_vectors = { doc_id: tfidf(terms) for doc_id, terms in doc_terms.items() }
+query_vector = tfidf(preprocess(query))
+
+all_terms = sorted(list(set(df.keys()) | set(preprocess(query))))
+
+print("=== IDF TABLE ===")
+print(f"{'Term':<15}{'IDF':<12}")
+print("-" * 27)
+for term in all_terms:
+    print(f"{term:<15}{idf.get(term, 0):<12.4f}")
+
+print("\n\n\n=== TF TABLE ===")
+header_tf = f"{'Term':<15}" + "".join([f"D{d:<10}" for d in documents.keys()]) + f"{'Query':<10}"
+print(header_tf)
+print("-" * len(header_tf))
+for term in all_terms:
+    row = f"{term:<15}"
+    for d in documents.keys():
+        counts = Counter(doc_terms[d])
+        row += f"{counts[term]:<11}"
+    q_counts = Counter(preprocess(query))
+    row += f"{q_counts[term]:<10}"
+    print(row)
+
+print("\n\n\n=== TF-IDF TABLE ===")
+header_tfidf = f"{'Term':<15}" + "".join([f"D{d:<12}" for d in documents.keys()]) + f"{'Query':<12}"
+print(header_tfidf)
+print("-" * len(header_tfidf))
+for term in all_terms:
+    row = f"{term:<15}"
+    for d in documents.keys():
+        counts = Counter(doc_terms[d])
+        val = counts[term] * idf.get(term, 0)
+        row += f"{val:<12.4f}"
+    q_counts = Counter(preprocess(query))
+    q_val = q_counts[term] * idf.get(term, 0)
+    row += f"{q_val:<12.4f}"
+    print(row)
+
+def cosine_similarity(v1, v2):
+    dot_product = sum( value * v2.get(term, 0) for term, value in v1.items() )
+    norm1 = math.sqrt(sum(value ** 2 for value in v1.values()))
+    norm2 = math.sqrt(sum(value ** 2 for value in v2.values()))
+    if norm1 == 0 or norm2 == 0:
+        return 0
+    return dot_product / (norm1 * norm2)
+
+scores = []
+for doc_id, vector in doc_vectors.items():
+    score = cosine_similarity(query_vector, vector)
+    scores.append((doc_id, score))
+scores.sort(key=lambda x: (-x[1], x[0]))
+
+
+print("\n\n\n=== Cosine Similarity Scores & Ranks ===")
+print(f"\n{'Document ID':<15}{'Cosine Similarity':<22}{'Rank'}")
+print("-" * 51)
+for rank, (doc_id, score) in enumerate(scores, start=1):
+    print(f"D{doc_id:<14}{score:<22.4f}{rank}")
+
+
+
+
+
+
+import re
+
+documents = {
+    1: "information retrieval systems process large collections of documents",
+    2: "information processing techniques are used in computer systems",
+    3: "machine learning improves information retrieval",
+    4: "computer vision and machine learning are important research areas",
+    5: "efficient retrieval systems support fast searching"
+}
+
+query = "information retrieval"
+
+def preprocess(text):
+    return set(re.findall(r'\b[a-z]+\b', text.lower()))
+
+query_terms = preprocess(query)
+results = []
+
+for doc_id, text in documents.items():
+    doc_terms = preprocess(text)
+
+    common_terms = query_terms & doc_terms
+    union_terms = query_terms | doc_terms
+
+    score = len(common_terms) / len(union_terms) if union_terms else 0
+
+    results.append((
+        doc_id,
+        sorted(common_terms),
+        score
+    ))
+
+results.sort(key=lambda x: (-x[2], x[0]))
+
+print(f"{'Document ID':<15}{'Common Terms':<30}{'Jaccard Score':<18}{'Rank'}")
+
+for rank, (doc_id, common, score) in enumerate(results, start=1):
+    common_str = ", ".join(common) if common else "None"
+    print(f"D{doc_id:<14}{common_str:<30}{score:<18.4f}{rank}")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
